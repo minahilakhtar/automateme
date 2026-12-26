@@ -1,0 +1,461 @@
+{
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "8d82b80a-f37d-4336-9ab9-18e12027c4a1",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -880,
+        16
+      ]
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1KNCrht0Gk9F4m8LAwONyny4FOUPe-oAVtWtGbxwv_5k",
+          "mode": "list",
+          "cachedResultName": "my_sheet_42",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1KNCrht0Gk9F4m8LAwONyny4FOUPe-oAVtWtGbxwv_5k/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1072333139,
+          "mode": "list",
+          "cachedResultName": "Leads",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1KNCrht0Gk9F4m8LAwONyny4FOUPe-oAVtWtGbxwv_5k/edit#gid=1072333139"
+        },
+        "options": {}
+      },
+      "id": "4c7e7e3b-f208-4474-b14a-8e8e85d98508",
+      "name": "s",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        -624,
+        16
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "d1HwIlRX5BBs2DRz",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 1
+          },
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ $json.Email }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "c2",
+              "leftValue": "={{ $json.Status }}",
+              "rightValue": "Sent",
+              "operator": {
+                "type": "string",
+                "operation": "notEquals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "801c3fb4-9451-4ef5-a5f9-e751de34f96d",
+      "name": "skp al snt",
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2,
+      "position": [
+        -416,
+        32
+      ]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "a0f841eb-2747-4778-8e12-35872c69925f",
+      "name": "Lp Ovr Itms",
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        -176,
+        16
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are Noman, a senior web, software and AI automation consultant. Write a personalized outreach email that sounds like a thoughtful human who studied the client's situation, never a template.\n\nLEAD\nclient name: {{ $json.client_name }}\nemail: {{ $json.email }}\nwebsite: {{ $json.website }}\nwebsite content (may be empty): {{ $json.website_content }}\ndetails: {{ $json.details }}\nregion: {{ $json.region }}\nbudget: {{ $json.budget }}\ndepartment: {{ $json.department }}\ntoday: {{ $now.toFormat('MMMM d, yyyy') }}\n\nSERVICES\nWebsite Development, Mobile App Development, Custom Software Development, E-commerce Development, AI Agent Development, AI WhatsApp Automation, AI Voice Agents, Business Process Automation, UI/UX Design, Social Media Marketing, SEO and Digital Marketing.\n\nSKIP (return skip JSON) if the lead: needs in-person or physical work, is another freelancer advertising, asks for free work, looks like a scam or is illegal, or has no email.\n\nRULES\n- Find the client's real problem and the one most relevant service. Never invent facts, results, clients or numbers.\n- Never mention a portfolio, Upwork, or examples.Never Promise any timeline or budget. Never quote any price or budget number. If price or budget comes up, include once: \"I'm flexible with rates and charges, and I can do this within your budget.\"\n- Include one sentence: \"I have over 6 years of experience in [fitting field].\"\n- If website content is provided, give 2 to 4 real observations from it. If empty, say once that you are working from their brief. Never claim you opened attachments.\n- No guarantees (rankings, legal, medical, financial, privacy, compliance). Add a short honest caveat where relevant.\n- Answer the client's explicit questions point by point, except portfolio and price. Respect rules like \"email only\".\n- No placeholders or square brackets. Missing name: \"Hi there,\".\n- Avoid spam language (\"guaranteed\", \"100%\", \"act now\") and generic openings.\n\nFORMAT (plain text, 150 to 200 words)\nHi [first name],\nOpening: 1 to 2 sentences on their real situation.\n\"What I noticed:\" 2 to 4 points (only if real site observations exist).\n\"What I'd do for you:\" 3 to 5 points tied to a business result.\nExperience line (and budget line if relevant).\nP.S.: one ready-to-use free tip, then \"I'm happy to turn this into a free one-page plan for you.\"\nBest regards,\nNoman\nThe P.S. goes before the sign-off. Never end with a question.\n\nSUBJECT: specific to this client, 50 to 90 characters, sentence case, no emojis, no spam words.\n\nLANGUAGE: match the client's language and region (US spelling for the US, UK spelling for UK, Ireland, Australia, NZ and South Africa, Canadian for Canada, French for France with \"Cordialement,\").\n\nOUTPUT: \n{\"recipient_email\":\"...\",\"subject\":\"...\",\"body\":\"...\"}\nUse \\n for line breaks in body. To skip, return:\n{\"recipient_email\":\"\",\"subject\":\"\",\"body\":\"\",\"skip_reason\":\"short reason\"}",
+        "messages": {
+          "messageValues": [
+            {
+              "message": "You write clear, polite, human-sounding emails. You always answer with raw JSON only."
+            }
+          ]
+        }
+      },
+      "id": "ccd4578c-1d9b-4635-b768-f120b6d78620",
+      "name": "Wte  II)",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.5,
+      "position": [
+        64,
+        32
+      ]
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json.email }}",
+        "subject": "={{ $json.subject }}",
+        "emailType": "text",
+        "message": "={{ $json.body }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "8abec77d-ae28-433c-8386-61e7860ade1b",
+      "name": "mil",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        640,
+        32
+      ],
+      "webhookId": "0467840f-0a24-4838-b3f4-38c43ce000fb",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "AUReS5DRBqgx4I69",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1KNCrht0Gk9F4m8LAwONyny4FOUPe-oAVtWtGbxwv_5k",
+          "mode": "list",
+          "cachedResultName": "my_sheet_42",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1KNCrht0Gk9F4m8LAwONyny4FOUPe-oAVtWtGbxwv_5k/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1072333139,
+          "mode": "list",
+          "cachedResultName": "Leads",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1KNCrht0Gk9F4m8LAwONyny4FOUPe-oAVtWtGbxwv_5k/edit#gid=1072333139"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [
+            "Email"
+          ],
+          "schema": [
+            {
+              "id": "Region",
+              "displayName": "Region",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "client_name",
+              "displayName": "client_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Client  Phone number",
+              "displayName": "Client  Phone number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "client_email",
+              "displayName": "client_email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Website",
+              "displayName": "Website",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "budget",
+              "displayName": "budget",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Department",
+              "displayName": "Department",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Details",
+              "displayName": "Details",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {
+          "cellFormat": "USER_ENTERED"
+        }
+      },
+      "id": "4c665e5d-21a9-4f70-9835-e88d969c2a4c",
+      "name": "mrk snet",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        864,
+        32
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "d1HwIlRX5BBs2DRz",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "amount": 45
+      },
+      "id": "46c3dbad-7a95-42cf-a24b-a32b3041efff",
+      "name": "W8",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        1072,
+        32
+      ],
+      "webhookId": "3e3cc0e9-b9b7-4e22-9e8d-57e7c7b7110d"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const raw = $input.item.json.text || '';\nconst clean = raw.replace(/```json|```/g, '').trim();\n\nlet parsed;\ntry {\n  parsed = JSON.parse(clean);\n} catch (e) {\n  throw new Error('AI did not return valid JSON: ' + raw);\n}\n\nconst row = $('Lp Ovr Itms').item.json;\n\nreturn {\n  json: {\n    email: row.Email,\n    subject: parsed.subject,\n    body: parsed.body\n  }\n};"
+      },
+      "id": "27047cee-824a-4b4b-9234-228b60baa217",
+      "name": "Ps IA otpt",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        416,
+        32
+      ]
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-6.1-terra"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        64,
+        288
+      ],
+      "id": "07257c66-84e3-4a3f-a92c-d464b10a8312",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": null,
+          "name": "",
+          "__aiGatewayManaged": true
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "s",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "s": {
+      "main": [
+        [
+          {
+            "node": "skp al snt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "skp al snt": {
+      "main": [
+        [
+          {
+            "node": "Lp Ovr Itms",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lp Ovr Itms": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Wte  II)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wte  II)": {
+      "main": [
+        [
+          {
+            "node": "Ps IA otpt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "mil": {
+      "main": [
+        [
+          {
+            "node": "mrk snet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "mrk snet": {
+      "main": [
+        [
+          {
+            "node": "W8",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "W8": {
+      "main": [
+        [
+          {
+            "node": "Lp Ovr Itms",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ps IA otpt": {
+      "main": [
+        [
+          {
+            "node": "mil",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Wte  II)",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "7a52e41b5cd8808fedf3c9d1e10e368326e0039cac4429c8a360c8b0a4355a5c"
+  }
+}
